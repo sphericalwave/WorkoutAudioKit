@@ -7,8 +7,11 @@ let package = Package(
     products: [
         .library(name: "WorkoutAudioKit", targets: ["WorkoutAudioKit"]),
     ],
+    dependencies: [
+        .package(url: "https://github.com/sphericalwave/AudioClipKit.git", branch: "main"),
+    ],
     targets: [
-        .target(name: "WorkoutAudioKit"),
+        .target(name: "WorkoutAudioKit", dependencies: ["AudioClipKit"]),
         .testTarget(name: "WorkoutAudioKitTests", dependencies: ["WorkoutAudioKit"]),
     ]
 )
