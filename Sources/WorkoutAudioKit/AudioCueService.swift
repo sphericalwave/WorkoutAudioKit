@@ -10,6 +10,7 @@
 
 import Foundation
 import AVFoundation
+import AudioClipKit
 
 public enum AudioCue: Sendable {
     case countdownBeep      // 3-2-1 ticks
@@ -65,14 +66,7 @@ public final class AudioCueService: NSObject, ObservableObject {
     private func setupEngineIfNeeded() {
         guard !engineReady else { return }
         engineReady = true
-#if os(iOS)
-        try? AVAudioSession.sharedInstance().setCategory(
-            .playback,
-            mode: .default,
-            options: [.mixWithOthers]
-        )
-        try? AVAudioSession.sharedInstance().setActive(true)
-#endif
+        AudioSessionConfigurator.configureForPlayback()
         engine.attach(playerNode)
         let format = AVAudioFormat(standardFormatWithSampleRate: sampleRate, channels: 1)!
         engine.connect(playerNode, to: engine.mainMixerNode, format: format)
@@ -81,6 +75,7 @@ public final class AudioCueService: NSObject, ObservableObject {
 
     public func play(_ cue: AudioCue) {
         setupEngineIfNeeded()
+        AudioSessionConfigurator.verifyAndCorrect()
         if !engine.isRunning { try? engine.start() }
         let (freq, duration, amplitude) = cue.tone
         let frameCount = AVAudioFrameCount(sampleRate * Double(duration))
@@ -106,6 +101,7 @@ public final class AudioCueService: NSObject, ObservableObject {
         // when no tone has played yet this set (otherwise speech runs on the
         // default soloAmbient session and interrupts music).
         setupEngineIfNeeded()
+        AudioSessionConfigurator.verifyAndCorrect()
         let utterance = AVSpeechUtterance(string: text)
         utterance.rate = AVSpeechUtteranceDefaultSpeechRate * 0.95
         utterance.voice = AVSpeechSynthesisVoice(language: "en-US")
