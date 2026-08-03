@@ -73,6 +73,15 @@ public final class AudioCueService: NSObject, ObservableObject {
         try? engine.start()
     }
 
+    /// Starts the audio engine/session even with no cue or narration queued yet.
+    /// Call once at the start of a guided session so the app has an active
+    /// `.playback` session (with `UIBackgroundModes: audio` declared) before it
+    /// backgrounds — otherwise, if cues and narration are both disabled in
+    /// settings, the engine never starts and the timer gets suspended.
+    public func prepareForBackground() {
+        setupEngineIfNeeded()
+    }
+
     public func play(_ cue: AudioCue) {
         setupEngineIfNeeded()
         AudioSessionConfigurator.verifyAndCorrect()
